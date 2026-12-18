@@ -1,0 +1,11 @@
+name,extents,start_in_super_512,length_512,length_bytes,mapped_device,verity_device
+odm_a,1,2048,2144,1097728,dm-0,dm-9
+odm_b,0,,0,0,,
+product_a,1,6144,1189096,608817152,dm-1,dm-7
+product_b,0,,0,0,,
+system_a,1,1196032,12032920,6160855040,dm-2,dm-5
+system_b,0,,0,0,,
+system_ext_a,1,13230080,1008696,516452352,dm-3,dm-6
+system_ext_b,0,,0,0,,
+vendor_a,1,14239744,1570976,804339712,dm-4,dm-8
+vendor_b,0,,0,0,,

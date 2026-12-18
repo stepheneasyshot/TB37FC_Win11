@@ -1,0 +1,19 @@
+container,index_0based,offset_in_container_bytes,size_bytes,model,msm_id,board_id,rtic_id,sha256
+boot_dtb_section,0,0,538620,"Qualcomm Technologies, Inc. kona v2.1 SoC",0x164 0x20001,0x0 0x0,,76a458e27359b67de2593126f330b35387da1c8760239b98f30610a586ebcbfe
+boot_dtb_section,1,538620,538616,"Qualcomm Technologies, Inc. kona v2 SoC",0x164 0x20000,0x0 0x0,,2a2ac9ccc1ceeba63ed7412059d991207bfdc15e5327fce911f3409569b74fd9
+boot_dtb_section,2,1077236,531698,"Qualcomm Technologies, Inc. kona v1 SoC",0x164 0x10000,0x0 0x0,,ed944b0bfd0f7144ec19b136e3be4f4b54f40578a5211c3069550d4a3c851249
+boot_dtb_section,3,1608934,173,,,,0x1,d2e9f7f0e5af85462814eeb07ab5a687d111deb66d3ed9bbe5d536b9e36bb735
+dtbo.img,0,480,178952,"Qualcomm Technologies, Inc. kona RUMI",,0x1000f 0x0,,065ef05d4f351ebe68a0bf4cfc104d5dc8260db9847e2edcb881cd8a7ed8d90c
+dtbo.img,1,179432,252410,"Qualcomm Technologies, Inc. kona CDP",,0x10001 0x0,,8dcc22d4dcf52c7074f5fa7e45dfda70ccccc339f8934a03927ae9b96b94a499
+dtbo.img,2,431842,502232,"Qualcomm Technologies, Inc. kona QRD",,0xb 0x0,,696cbe86a0ce5683edbad9bb330e909dcc44f33aa8e242933afd19d9177cdfc1
+dtbo.img,3,934074,253233,"Qualcomm Technologies, Inc. kona CDP (LCD) tron",,0x1020001 0x0,,2b00f389cb536013aa70408a4f79ea8cb19ea410b30391f89d59e1a2f4cd0658
+dtbo.img,4,1187307,295329,"Qualcomm Technologies, Inc. kona standalone MTP",,0x2010008 0x0,,f45801e624a881921cd25e763963b2a4e60dd805872a72d20e753ce200e43f8c
+dtbo.img,5,1482636,315883,"Qualcomm Technologies, Inc. kona XR 5G UltraSound",,0x1030008 0x0,,c9645d99b5bb1d80fe72301ceaa4d2e4661391223723cdb5677cbf94606d758a
+dtbo.img,6,1798519,304421,"Qualcomm Technologies, Inc. kona AR Glass",,0x1040008 0x0,,069e389124702bb507fbedeaad2a2d63a0ce32857bb53c4be14e47d7da019101
+dtbo.img,7,2102940,505767,"Qualcomm Technologies, Inc. kona HDK",,0x1001f 0x1,,c045b2133457ac87435481b37fa73167b84dec7e479f6bd76f5fab78b8613d7f
+dtbo.img,8,2608707,314530,"Qualcomm Technologies, Inc. kona XR 5G Fusion",,0x1020008 0x0,,0b2dc9728c55a7ed59be896644c6bf12135a1c8ff903f017e46df45f7d0d6b81
+dtbo.img,9,2923237,295457,"Qualcomm Technologies, Inc. kona MTP (WS)",,0x3010008 0x0,,e24d3a694b511f6ed0e2e995167bc5d214096830cf0a6548c4ff0be5408f79f0
+dtbo.img,10,3218694,261292,"Qualcomm Technologies, Inc. XR kona Standalone",,0x1010008 0x0,,3745757969694acffb241964cfff291f7f4fb7a8aeda4c765a8d0b79c4f77733
+dtbo.img,11,3479986,271669,"Qualcomm Technologies, Inc. kona XR APQ SKU4",,0x1050008 0x0,,308e4be4e8481defc31d855a3a23991fcd5319cf5160a006321eb18012edc8e6
+dtbo.img,12,3751655,295200,"Qualcomm Technologies, Inc. kona MTP",,0x10008 0x0,,add0b827624737507f6be88d95e290e1522ea46b9d1bd7a8e9a44b0745c28724
+dtbo.img,13,4046855,253108,"Qualcomm Technologies, Inc. kona CDP (LCD)",,0x10101 0x0,,71def50ddcf9f35bc225c323da78e9075f31ddd8c9fdc3edeb0890184cdc3f11

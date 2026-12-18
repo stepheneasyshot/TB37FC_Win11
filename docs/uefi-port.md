@@ -26,7 +26,7 @@
 
 ## 2. 建议修改清单
 
-路径相对 [Mu-Silicium 主仓][mu]。建议板包名为 `Platforms/Lenovo/tb371fcPkg/`。使用 `tb371fc` 作工程名，单独记录 Bootloader 返回的产品名。另一台平板报告 `spinel`，不能据此覆盖本机标识。
+路径相对 [Mu-Silicium 主仓][mu]。建议板包名为 `Platforms/Lenovo/tb371fcPkg/`。使用 `tb371fc` 作工程名。[本机 Android](adb-2026-12-18.md) 报告 `ro.product.board=spinel`，Bootloader 返回的产品名另行确认。
 
 阅读清单时，DSC 定义平台配置和组件，FDF 决定固件镜像实际包含的模块，INF 描述单个模块。DTB 是编译后的设备树，DTBO 是设备树覆盖层。Windows 还要从 ACPI 表获取设备与资源信息。
 
@@ -70,14 +70,14 @@ Mu-Silicium/
 
 [小米构建说明][pbuild]使用临时启动。[TB371FC 实机记录][probe]称其原厂 ABL 不支持主机发起的 `fastboot boot`。作者的 recovery v2 裸机程序能画棋盘格，但早期 U-Boot 候选曾在可观测初始化前失败。不能把后续加载器带的 fastboot 等同于原厂支持。目标机的 ZUI 16.0.474 尚未单独验证这个能力。
 
-首轮先离线拆解目标版本的原厂镜像，以 **recovery v2 裸机绘图记录**为参照。这里仅确定检查对象，不指定写入槽位。需核对 boot/recovery 各自的头版本、页大小、内核压缩、ramdisk、DTB 放置、recovery DTBO、AVB 页脚、镜像长度和可恢复性。参考[联想 recovery 打包脚本][rpack]。
+已拆解[同版本线刷包](zui-16.0.474.md#打包参数)。boot 和 recovery 都使用 v2 头、4096 字节页、未压缩的 ARM64 内核、gzip ramdisk 和独立 DTB 段。recovery 还内嵌 4299963 字节的 DTBO。以[联想 recovery 打包脚本][rpack]与裸机绘图记录为参照，先离线验证封装，暂不指定写入槽位。
 
 直接改 TOML 仍有两处容易遗漏的问题。
 
 - [Mu 打包封装][build]固定使用 Resources/ramdisk，参数映射未转发 pagesize 和 recovery_dtbo，且用 `if value` 判断，数值 0 会丢失。若配置明确要求 0，应与“未设置”区分。底层 [mkbootimg.py][mk] 默认页大小为 2048，v2 还会检查独立 DTB 非空。即便把配置文件改成 4096，也必须验证最终文件头。
 - [小米配置][toml]为 v1、gzip 后追加 DTB。[UniXNU V135 脚本][v135]也有 v1、2048 字节页的封装，但使用自己的 BootShim 和空 ramdisk。它和联想 recovery v2 的独立 DTB、原 recovery DTBO 不能混用。
 
-[小米 DTS][pdts]的 board-id 为 0x34。[联想原厂主 DTS 样本][stock]为 0，msm-id 为 0x164 / 0x20001，[原厂 overlay][overlay]为 0x0B。应保留主树与覆盖层各自的匹配规则，并确认 ABL 最终传入的树。换 DTB 不能代替 Windows 所需的 ACPI。
+[小米 DTS][pdts]的 board-id 为 0x34。[联想原厂主 DTS 样本][stock]为 0，msm-id 为 0x164 / 0x20001，[原厂 overlay][overlay]为 0x0B。[实机启动属性](data/adb-2026-12-18/boot-properties.txt)确认本次选中[包内 DTB 0 和 DTBO 2](zui-16.0.474.md#确认匹配的主树和覆盖层)。离线分析按此组合进行，首次重封装仍保留原始完整 DTB 段和 DTBO 表。ABL 对 RAM、initrd 等字段的运行时修改尚待核对。Windows 仍需 ACPI。
 
 **离线检查方法**　将同一原厂镜像拆包、按解析出的参数封装后再拆包。逐字段比对头部、各段偏移、有效长度和 DTB/DTBO 内容，单独核对 AVB 描述及分区容量。记录差异原因，不能只凭打包程序正常退出判断原厂能引导。
 
@@ -87,17 +87,18 @@ Mu-Silicium/
 
 [上游入口汇编][entry]会复用 x0 并清栈，[SecEntry][sec]没有接收 FDT 的参数。如果要使用 ABL 传入的设备树，需要在入口寄存器首次被改写前保存 x0，将指针传给板级校验逻辑，并在 HobConstructor 和内存分配之前保留有效区间。参考 [EarlyHandoff 的校验顺序][handoff]，避免继承其旧机 RAM 边界和 XNU 专属窗口。
 
-| 项目 | 公开样本 | 移植判断 |
+| 项目 | 公开样本与[本包 XBL](zui-16.0.474.md#内存和配置) | 移植判断 |
 |---|---|---|
 | 固件 FD | 小米为 0x9FC00000 + 3 MiB。[联想派生表][lmap]把这片标作 FD Reserved，另选 0xCE000000 + 7 MiB。[V135][v135]同基址却用 32 MiB | 暂不指定本机 FD 加载地址。核对实机 RAM 后，BootShim、FDF、TOML、映射表、打包脚本和实际 FD 长度必须一致 |
-| DXE 堆 | 小米 `[0x98900000, 0x9C000000)`，51 MiB。派生联想表用 `0xC0000000` 起的 224 MiB 作堆，另保留 `[0x9BC00000, 0x9C000000)` 作 Sched Heap | 两份表有 4 MiB 用途冲突，合并会重叠。先核实该保留区是否适用于本机 |
+| DXE 堆 | [小米内存表][map]和联想 XBL 都是 `[0x98900000, 0x9BC00000)`，51 MiB。联想另列 `[0x9BC00000, 0x9C000000)` 作 Sched Heap | 两段相邻，没有重叠。单独标记这 4 MiB，核对启动阶段的实际占用。联想派生表中 `0xC0000000` 起的 224 MiB 是实验配置 |
+| PIL 与 CDSP | 两机 PIL 保留区都始于 `0x86200000`，小米表长度为 `0x0C500000`，联想 XBL 为 `0x05D00000`。本包 DTB 0 另在 `0x8BF00000` 起保留 70 MiB CDSP 安全堆 | 不能把 XBL 表中未列出的后续空间视为空闲 RAM。比对运行时设备树和固件内存图 |
 | XBL 日志 | [联想 DTS][reserv]为 0x80880000 + 0x14000，小米相同起点命名为 GPU PRR | 派生表写的是 0x80884000 + 0x10000，起点晚 16 KiB。先保留完整样本范围，待实机核对 |
 | 栈和向量 | 小米与联想派生表都将栈放在 `0x9FF90000`，大小 `0x40000`。派生表另将 CPU 向量放在 `0x9FF8C000` | 连同页表、日志、Info Blk 一起核对，避免清栈覆盖入口数据 |
-| 其他保留区 | [主树][reserv]列出 HYP、AOP、SMEM、TZ、PIL 等。静态 /memory/reg 全零 | 结合运行时 FDT 与高通 RAM 分区协议，逐项对比保留范围、属性和最终 EFI 内存图 |
+| 其他保留区 | [主树][reserv]列出 HYP、AOP、SMEM、TZ、PIL 等。静态 /memory/reg 全零。[实机 35 个保留节点](data/adb-2026-12-18/reserved-memory.csv)名称与 DTB 0 相符，属性值不可读 | 结合运行时 FDT 与高通 RAM 分区协议，逐项对比保留范围、属性和最终 EFI 内存图 |
 
 ### 3.3 继承屏幕显示
 
-[裸机绘图][probe]、[Linux DTS][linux]和[联想 GOP][lgop]给出相符的显示参数。建议首版设置如下，待本机确认。
+[裸机绘图][probe]、[Linux DTS][linux]和[联想 GOP][lgop]给出相符的显示参数。[本机 SurfaceFlinger](adb-2026-12-18.md#显示和输入) 报告帧缓冲坐标空间 2944 × 1840，旋转 270°。建议首版使用下列参数，ABL 交接时仍需确认地址、行跨度和像素格式。
 
 | 字段 | 小米平板 6 | TB371FC |
 |---|---:|---:|
@@ -128,7 +129,7 @@ Mu-Silicium/
 
 小米 [0001 补丁][ramfix]将 RamManagerDxe 提前到 SmemDxe 之后，同时改动 QTEE、TZApps 与 CPU Vectors。上游 FDF 已包含该驱动，重点是调度时机。需记录 [RAM 分区协议][ramlib]何时出现、动态内存范围、ShmBridge/TzDxe 执行前剩余内存。小米的保留地址不得随补丁整段照搬。
 
-静态统计 pipa 的 APRIORI 与 DXE 清单，合计引用 51 个去重的 Binaries/pipa INF 路径，包含条件项。核查的 [Device-Binaries][bin] 目录树未发现 tb371fc 或 spinel。需要用同版本原厂 XBL 等固件核对可获取的 EFI 模块、依赖协议和板级配置，给每项标明可复用、需提取或待替代。优先核对 EnvDxe、SmemDxe、ClockDxe、PMIC、SCM、UFS、USB 和按键。
+静态统计 pipa 的 APRIORI 与 DXE 清单，合计引用 51 个去重的 Binaries/pipa INF 路径，包含条件项。核查的 [Device-Binaries][bin] 目录树未发现 tb371fc 或 spinel。按文件 GUID 在本包 XBL 中找到了[全部 51 项](data/zui-16.0.474/pipa-dxe.csv)，PE32 摘要均与小米不同。`UFSDxe` 的 DEPEX 和三个 USB 模块的预排方式存在差异，详见[依赖和调度顺序](zui-16.0.474.md#51-个-efi-模块)。优先核对联想模块的接口、配置、预排顺序和板级依赖。
 
 [RAW.inc][raw] 在显示条件块外仍打包 QcomChargerCfg、SecParti、uefipil 和小米电池资料。仅关闭自定义显示不能去掉这些配置。[联想 UniXNU DXE 清单][ldxe]包含 DarwinBoot 和内嵌盘路径，不能用来证明 Windows 所需的真实 UFS Block I/O 已经可用。
 

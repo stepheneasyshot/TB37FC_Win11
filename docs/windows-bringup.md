@@ -4,11 +4,11 @@
 
 **最重要的验证点是 Windows 接管存储后仍能读到同一块磁盘。** UEFI 菜单使用固件中的 UFS 驱动。Windows 接管后，磁盘能否访问取决于 ACPI 描述、启动驱动和电源依赖。先让 ARM64 Windows PE（WinPE）只读枚举磁盘，再讨论系统部署。
 
-以下为针对 TB371FC 的验证计划。当前仅有 Android 基线和公开源码对照，所有 UEFI 与 Windows 验收项均待本机验证。
+以下为针对 TB371FC 的验证计划。已核对[实机 Android 拓扑](adb-2026-12-18.md)、公开源码和[同版本线刷包](zui-16.0.474.md)。所有 UEFI 与 Windows 验收项均待本机验证。
 
 ## 1. UFS 存储接管
 
-- **UEFI 侧**　逐个枚举真实 UFS LUN，记录 BlockSize、LastBlock、设备路径、GPT 主备头和分区名称。首轮只读，与同机备份交叉比对。禁止套用小米的盘号、扇区数或分区脚本。
+- **UEFI 侧**　逐个枚举真实 UFS LUN，记录 BlockSize、LastBlock、设备路径、GPT 主备头和分区名称。首轮只读，先对照[Android 的六个 LUN 与 91 项映射](data/adb-2026-12-18/partitions.csv)，再与同机 GPT 备份交叉比对。禁止套用小米的盘号、扇区数或分区脚本。
 - **资源比对**　[联想主树][ufs]记录 UFS 控制器 0x01D84000、ICE 0x01D90000，GIC SPI 为 0x109。加 32 后是 0x129，与 [pipa UFS0][dsdt] 的 ACPI 中断相符。这是可复用的线索。联想 DT 分开描述控制器和 ICE，pipa ACPI 合并成长度为 `0x14000` 的窗口。须核实驱动实际访问范围和资源冲突。
 - **供电**　[联想 overlay 的符号修正表][rails]将 VCC、VCCQ、VCCQ2 分别连接 PM8150 L17、L6、S4，PHY 另用 L5/L9。小米补丁只修部分电源投票，须进一步核对电压和时序。
 - **Windows 侧**　`UFS0._STA` 依赖 `STOR`，`_DEP` 原指向 `PEP0`。检查 [Kona ACPI 更新库][update]定位 ChipInfo、SMEM、PlatformInfo 三个协议是否成功，缺失时会提前返回。记录最终 STOR、PUS3、设备 ID 和依赖项，确认 WinPE 自身能重复读 GPT。UEFI 读盘成功仍不能证明 Windows 启动盘驱动可用。
@@ -36,14 +36,14 @@ Windows 电源引擎插件（PEP）参与平台电源和时钟管理。小米平
 
 ## 3. 外设差异与驱动移植
 
-UEFI 只需支持初期引导、调试与必要输入。触控、网络、音频和 GPU 在 Windows 下需要分别验证对应的 ACPI 节点、驱动与固件。下表汇总[联想 DTBO][overlay]、[板级驱动记录][hardware]与[小米平板 6 项目][woa]的差异。
+UEFI 只需支持初期引导、调试与必要输入。触控、网络、音频和 GPU 在 Windows 下需要分别验证对应的 ACPI 节点、驱动与固件。可按[固件索引](data/zui-16.0.474/firmware-index.csv)在本包的 vendor、modem、bluetooth 和 XBL 中定位板级资料。下表汇总[联想 DTBO][overlay]、[板级驱动记录][hardware]与[小米平板 6 项目][woa]的差异。
 
 | 外设 | 数据依据与建议 |
 |---|---|
 | USB、按键 | 先验证实体按键和可靠重启，再分别测试 USB 设备模式、主机模式、VBUS 和角色切换。联想 [硬件表][hardware]列出 DWC3、PM8150B、PS5169 和 FSA4480。不能由 ADB 正常推定 UEFI USB 键鼠可用 |
 | 触控 | [pipa][qup] 用 SPI4、0x990000、IRQ GPIO39。联想使用 [SPI14、0x880000][spi]，[复位 GPIO56、IRQ GPIO68][touch]。两机均有 NT36532 记录。分别核对控制器中断和触摸芯片中断，重做管脚、时钟、固件及坐标方向。区分京东方和天马面板 |
 | 背光 | 小米单路 I²C11。联想 [两颗 KTZ8866][bl]各在 I²C5 和 I²C11，地址均为 0x11。两侧共享使能引脚，验证亮度同步与息屏恢复 |
-| Wi-Fi、蓝牙 | [原厂主树样本][wifi]的 wlan-rc-num=0，[Linux 板级实现][linuxport]也将 Wi-Fi 放在 PCIe0，但[硬件汇总][hardware]写 PCIe1。先按 RC0 比对，依据本机运行时拓扑和端点确认后才启用。蓝牙 UART6、使能 GPIO、板级校准文件另核。不能直接沿用小米的 `bd_pipa255.elf` |
+| Wi-Fi、蓝牙 | [实机 wlan0 路径](adb-2026-12-18.md#wi-fi-和蓝牙)指向 `0x1C00000` 下的 `0000:01:00.0`，与[主树][wifi]及[Linux 板级实现][linuxport]一致。按 PCIe0 建模，仍需硬件 ID、蓝牙 UART6、使能 GPIO 和板级校准文件。不能直接沿用小米的 `bd_pipa255.elf` |
 | 音频与电池 | 联想 [板级实现][linuxport]使用四颗 TFA9894、MM8013 电量计。小米使用 AW88261。联想的功放参数、PM8150B 充电控制及电量估算需独立验证 |
 | GPU | 先保留基础显示，等内存、PEP、SMMU、温控和供电稳定后再接 Adreno 驱动。[pipa 作者][woa]说明其部分 GPU 代码未公开，不作为首版前提 |
 

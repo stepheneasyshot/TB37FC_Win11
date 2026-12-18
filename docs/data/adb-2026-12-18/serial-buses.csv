@@ -1,0 +1,17 @@
+bus,android_device,controller_mmio,driver,of_node,dtb0_symbol
+i2c,0-0028,0x984000,ctn730,ctn730@28,qupv3_se1_i2c
+i2c,1-0055,0x98C000,mm8013,"mitsumi,mm8013@55",qupv3_se3_i2c
+i2c,2-0011,0x994000,ktz8866a,ktz8866@11,qupv3_se5_i2c
+i2c,3-0018,0xA84000,,dhall@18,qupv3_se9_i2c
+i2c,3-0028,0xA84000,ssusb redriver hq,hq_redriver@28,qupv3_se9_i2c
+i2c,4-0011,0xA8C000,ktz8866b,ktz8866@11,qupv3_se11_i2c
+i2c,5-0060,0xA94000,i2c_hid,mouse@60,qupv3_se13_i2c
+i2c,6-001c,0x884000,,redriver@1c,qupv3_se15_i2c
+i2c,6-0034,0x884000,tfa98xx,tfa98xx@34,qupv3_se15_i2c
+i2c,6-0035,0x884000,tfa98xx,tfa98xx@35,qupv3_se15_i2c
+i2c,6-0036,0x884000,tfa98xx,tfa98xx@36,qupv3_se15_i2c
+i2c,6-0037,0x884000,tfa98xx,tfa98xx@37,qupv3_se15_i2c
+i2c,6-0064,0x884000,rtc6226,nq@64,qupv3_se15_i2c
+i2c,7-0034,0x888000,i2c_pmic,"qcom,smb1396@34",qupv3_se16_i2c
+i2c,8-0042,0x894000,fsa4480-driver,fsa4480@42,qupv3_se19_i2c
+spi,spi0.0,0x880000,NVT-ts,novatek@0,qupv3_se14_spi

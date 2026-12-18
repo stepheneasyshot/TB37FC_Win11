@@ -4,11 +4,11 @@
 
 记录日期为 2026-12-18。目标设备是[联想小新 Pad Pro 12.7 骁龙版（2023）](https://iknow.lenovo.com.cn/spider/detail/kd/417237)。目标是脱离电脑后能从内置 UFS 独立启动 Windows 11 ARM64，最终只保留 Windows 作为用户操作系统。
 
-**当前可以开展离线移植。** 本机已解锁。还缺少与当前固件匹配的恢复材料、实际分区布局和可验证的 UEFI 启动入口，暂不具备删除 Android 的条件。
+**当前可以开展离线移植。** 本机已解锁。[实机采集记录](adb-2026-12-18.md)已核对[同构建号线刷包](zui-16.0.474.md)的 VBMeta 摘要、分区名称及动态分区布局。尚缺原始 GPT、同机备份、恢复流程和可验证的 UEFI 启动入口。随包批处理缺少所引用的 XML，后续指令会写入 GPT 和用户数据区，暂勿运行。
 
 ## 1. 本机实测记录
 
-以下值来自同一次 Android ADB 会话。两项锁状态一致，当前无需重复执行解锁操作。
+下表汇总用户提供的初始结果和随后通过 USB ADB 复核的实机数据。两项锁状态一致，当前无需重复执行解锁操作。
 
 | 查询 | 返回值 | 解释 |
 |---|---|---|
@@ -19,16 +19,20 @@
 | `ro.boot.flash.locked` | `0` | 系统报告启动加载器已解锁 |
 | `ro.boot.vbmeta.device_state` | `unlocked` | 与上一项相符 |
 | `ro.boot.slot_suffix` | `_a` | 采集时的活动槽。写入前需重新读，不能据此假定 B 槽空闲 |
-| `cat /proc/partitions` | `Permission denied` | 当前 shell 无权读此文件。容量、分区和 Root 状态仍未知 |
+| `ro.boot.dtb_idx` / `ro.boot.dtbo_idx` | `0` / `2` | 固件中对应 Kona 2.1 与 QRD |
+| `ro.product.board` / `ro.soc.model` | `spinel` / `SM8250` | `soc0` 另外报告 SoC ID 356、修订版 2.1 |
+| `MemTotal` | 7891120 kB | 约 7.53 GiB，与 8 GB 内存档位相符 |
+| UFS 厂商、原始容量 | SAMSUNG，127,984,992,256 字节 | 128 GB 档。没有测得各 LUN 的独立容量 |
+| `cat /proc/partitions` | `Permission denied` | 通过 by-name 与 sysfs 链接确认 91 个分区。尚未读取原始 GPT 或物理分区边界 |
 
-[UniXNU 测试记录][unixnu]中的机器为 8 GB + 128 GB，Bootloader 产品名为 `spinel`。当前实机仅确认了表中的 Android 属性。其他机器的内存、容量、面板批次、产品名和启动槽均不能补进本机记录。
+[UniXNU 测试记录][unixnu]中另一台平板的 Bootloader 产品名为 `spinel`。本机读到相同的 Android board 值，fastboot 产品名仍待核实。面板厂商尚未确认。
 
 ## 2. 分阶段检查
 
 | 时间点 | 需要确认 | 当前状态 |
 |---|---|---|
 | 离线分析 | 设备型号、平台、固件版本、解锁状态 | 已记录 |
-| 制作镜像前 | 原厂镜像的来源与散列、镜像头、设备树、内存保留区、核心 EFI 模块 | 有公开样本，待比对本机 |
+| 制作镜像前 | 原厂镜像的来源与散列、镜像头、设备树、内存保留区、核心 EFI 模块 | 实机已确认 DT 索引和 35 个保留内存节点名称。仍缺独立来源校验和运行时地址值 |
 | 第一次设备测试前 | 原厂引导程序（ABL）能接受的镜像格式、测试入口、退出路径、恢复工具和同机备份 | 待确认 |
 | 尝试启动 Windows 前 | UEFI 菜单与重启、真实磁盘只读访问、适配的 ACPI、ARM64 启动驱动、可用输入方式 | 待实现 |
 | 回收 Android 空间前 | 独立冷启动、重复重启、充电、温控、输入、网络及恢复演练结果 | 待实测 |
@@ -72,28 +76,55 @@ adb shell cat /proc/partitions
 
 ### 固件、内存、磁盘与总线
 
+本机已完成本轮采集。以下命令供复查，另见[容量、动态分区和拓扑核对命令](adb-2026-12-18.md#6-复核方法)。`/proc/partitions` 无权访问时，可以分开尝试 sysfs 和分区名称链接。命令只查询指定字段，不读取整个设备属性表或完整内核命令行。
+
 ```sh
-adb shell getprop ro.boot.bootloader
-adb shell getprop ro.boot.hardware.sku
-adb shell getprop ro.boot.dtbo_idx
-adb shell getprop ro.boot.dynamic_partitions
-adb shell 'grep MemTotal /proc/meminfo'
-adb shell 'ls -l /dev/block/by-name'
-adb shell 'ls /sys/class/block'
-adb shell 'for d in /sys/block/sd?; do echo "$d"; cat "$d/size" "$d/queue/logical_block_size"; done'
-adb shell 'ls /sys/firmware/devicetree/base/reserved-memory'
-adb shell 'ls -l /sys/bus/pci/devices'
+adb shell '
+for k in ro.boot.bootloader ro.boot.hardware.sku ro.boot.slot_suffix \
+         ro.boot.dtb_idx ro.boot.dtbo_idx ro.boot.dynamic_partitions; do
+  echo "$k=$(getprop "$k")"
+done
+grep MemTotal /proc/meminfo
+base=/sys/firmware/devicetree/base
+if [ -r "$base/model" ]; then tr -d "\000" < "$base/model"; echo; fi
+for f in "$base/qcom,msm-id" "$base/qcom,board-id" "$base/memory/reg" \
+         "$base"/memory@*/reg "$base"/reserved-memory/*/reg; do
+  [ -r "$f" ] || continue
+  echo "$f"
+  od -An -tx1 "$f"
+done
+for f in /sys/class/graphics/fb0/msm_fb_panel_info /sys/class/graphics/fb0/name \
+         /sys/class/drm/card*-DSI-*/panel_name; do
+  [ -r "$f" ] || continue
+  echo "$f"
+  grep -iE "panel_name|boe|tianma|nt36532" "$f"
+done
+ls -l /dev/block/by-name
+ls /sys/class/block
+for d in /sys/block/sd?; do
+  [ -d "$d" ] || continue
+  echo "$d"
+  readlink -f "$d/device"
+  cat "$d/size" "$d/queue/logical_block_size"
+  for p in "$d"/sd*[0-9]; do
+    [ -r "$p/start" ] && [ -r "$p/size" ] || continue
+    echo "$p start=$(cat "$p/start") size=$(cat "$p/size")"
+  done
+done
+ls -l /sys/bus/pci/devices
+'
 ```
 
-- `MemTotal` 反映系统能用的内存，无法给出固件搬移地址。`reserved-memory` 列出来的是节点名称，精确区间还需看运行时设备树的 `reg` 属性和固件 RAM 分区信息。
-- `/sys/block/sd*/size` 按 512 字节扇区计数。容量按 `size × 512` 计算。`logical_block_size` 单独表示逻辑块大小。不要再用逻辑块大小乘一次。
-- `by-name` 的符号链接有助于识别分区与槽位。能列出名称不代表能直接读取原始块设备。PCI 设备路径用于核实 Wi-Fi 所在根端口。
+- `dtb_idx` 和 `dtbo_idx` 用来比对[包内设备树清单](data/zui-16.0.474/device-trees.csv)。若有多个覆盖层，保留原顺序。面板路径随内核实现而变，读不到时先留空。
+- `MemTotal` 反映系统能用的内存，无法给出固件搬移地址。`od` 输出的是原始字节。按设备树大端单元和父节点的 `#address-cells`、`#size-cells` 解读 `reg`，再与固件 RAM 分区信息核对。脚本会跳过不可读文件。
+- sysfs 中的 `start` 和 `size` 均以 512 字节扇区计。容量按 `size × 512` 计算。`logical_block_size` 单独表示逻辑块大小。与[模板](data/zui-16.0.474/gpt-template.csv)比较时先换算成字节，例如 `start × 512` 对照 `start_lba_4096 × 4096`。勿按 `sda` 等盘符直接推断 LUN 编号。
+- `by-name` 和磁盘的 `device` 路径用于关联分区、槽位和 SCSI 地址。能列出名称不代表能直接读取原始块设备。PCI 设备路径用于核实 Wi-Fi 所在根端口。
 
 共享结果时只保留必要的型号、版本和资源信息。序列号、MAC、设备密钥、校准数据、账号及整盘镜像留在本地。
 
 ## 4. 单系统边界
 
-目标启动链为 `原厂 Boot ROM → XBL / ABL → 自定义 UEFI → Windows Boot Manager → Windows 11 ARM64`。原厂信任区和硬件固件仍为启动与运行提供服务。参考机器的部分固件还位于 `modem` 和 `vendor`，需审计其依赖并保存所需文件。[硬件与固件分布][hardware]
+目标启动链为 `原厂 Boot ROM → XBL / ABL → 自定义 UEFI → Windows Boot Manager → Windows 11 ARM64`。原厂信任区和硬件固件仍为启动与运行提供服务。[本机挂载记录](adb-2026-12-18.md#super-和挂载关系)确认部分固件还位于 `modem_a`、`bluetooth_a` 与 `vendor_a`，需审计其依赖并保存所需文件。[硬件与固件分布][hardware]
 
 最终布局需要容纳原厂必要分区、UEFI 启动入口、EFI 系统分区（ESP）、Windows 系统卷，以及按实际恢复方案确定的恢复空间。目前未确定其所在 LUN、起止扇区或大小。先保留 Android 恢复入口，在[单系统验收条件](windows-bringup.md#单系统验收条件)满足后再规划空间回收。
 
