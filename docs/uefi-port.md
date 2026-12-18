@@ -26,7 +26,7 @@
 
 ## 2. 建议修改清单
 
-路径相对 [Mu-Silicium 主仓][mu]。建议板包名为 `Platforms/Lenovo/tb371fcPkg/`。使用 `tb371fc` 作工程名。[本机 Android](adb-2026-12-18.md) 报告 `ro.product.board=spinel`，Bootloader 返回的产品名另行确认。
+路径相对 [Mu-Silicium 主仓][mu]。建议板包名为 `Platforms/Lenovo/tb371fcPkg/`。使用 `tb371fc` 作工程名。[本机 Android](adb-2026-12-18.md) 报告 `ro.product.board=spinel`，[Bootloader 实测](fastboot-2026-12-18.md)返回 `product=spinel`。
 
 阅读清单时，DSC 定义平台配置和组件，FDF 决定固件镜像实际包含的模块，INF 描述单个模块。DTB 是编译后的设备树，DTBO 是设备树覆盖层。Windows 还要从 ACPI 表获取设备与资源信息。
 
@@ -70,7 +70,7 @@ Mu-Silicium/
 
 [小米构建说明][pbuild]使用临时启动。[TB371FC 实机记录][probe]称其原厂 ABL 不支持主机发起的 `fastboot boot`。作者的 recovery v2 裸机程序能画棋盘格，但早期 U-Boot 候选曾在可观测初始化前失败。不能把后续加载器带的 fastboot 等同于原厂支持。目标机的 ZUI 16.0.474 尚未单独验证这个能力。
 
-已拆解[同版本线刷包](zui-16.0.474.md#打包参数)。boot 和 recovery 都使用 v2 头、4096 字节页、未压缩的 ARM64 内核、gzip ramdisk 和独立 DTB 段。recovery 还内嵌 4299963 字节的 DTBO。以[联想 recovery 打包脚本][rpack]与裸机绘图记录为参照，先离线验证封装，暂不指定写入槽位。
+已拆解[同版本线刷包](zui-16.0.474.md#打包参数)。boot 和 recovery 都使用 v2 头、4096 字节页、未压缩的 ARM64 内核、gzip ramdisk 和独立 DTB 段。recovery 还内嵌 4299963 字节的 DTBO。[Fastboot 容量实测](fastboot-2026-12-18.md#2-容量交叉检查)确认 boot 为 96 MiB、recovery 为 100 MiB，A/B 同名分区等大。以[联想 recovery 打包脚本][rpack]与裸机绘图记录为参照，先离线验证封装。B 槽没有启动成功标记，不能预设为试刷入口。
 
 直接改 TOML 仍有两处容易遗漏的问题。
 

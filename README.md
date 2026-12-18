@@ -2,7 +2,7 @@
 
 目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
 
-**当前进度 · 2026-12-18**　[实机只读采集](docs/adb-2026-12-18.md)确认 ZUI 16.0.474、Bootloader 已解锁、当前槽 `_a`、DTB 0、DTBO 2 和 Wi-Fi PCIe0。三星 UFS 为 128 GB 档，6 个 LUN 下 91 项分区名称和编号与线刷包一致。仍缺实机 GPT、运行时内存区间及可靠的恢复入口。尚未在本机验证自定义 UEFI、Windows PE 或 Windows 桌面。
+**当前进度 · 2026-12-18**　[ADB 实测](docs/adb-2026-12-18.md)确认 ZUI 16.0.474、DTB 0、DTBO 2、天马屏和 Wi-Fi PCIe0。[Bootloader 核查](docs/fastboot-2026-12-18.md)确认 `spinel` 已解锁，当前 A 槽有启动成功标记，B 槽不宜作为后备系统。已读取全部 91 个物理分区大小。仍缺实机主备 GPT、运行时内存区间及可靠的恢复入口。尚未在本机验证自定义 UEFI、Windows PE 或 Windows 桌面。
 
 > **暂勿运行随包刷机脚本。** 它引用的 `FHLoaderErase.xml` 在样本中缺失，后续指令会写入 GPT 和用户数据区。详见[恢复脚本审查](docs/zui-16.0.474.md#恢复脚本审查)。
 
@@ -11,7 +11,8 @@
 | 文档 | 内容 |
 |---|---|
 | [设备基线与刷机前置条件](docs/device-baseline.md) | 本机 ADB 结果、只读采集命令、原厂镜像、备份与恢复条件 |
-| [TB371FC 实机采集记录](docs/adb-2026-12-18.md) | AVB 摘要、分区与动态分区、保留内存、USB、显示、触控、PCIe 和外设绑定 |
+| [TB371FC 实机采集记录](docs/adb-2026-12-18.md) | AVB 摘要、分区映射、保留内存、[天马面板与触控版本](docs/adb-2026-12-18.md#面板供应商和触控版本)、外设拓扑及[缺失资料获取方法](docs/adb-2026-12-18.md#如何补齐缺失资料) |
+| [Bootloader 实机核查](docs/fastboot-2026-12-18.md) | Fastboot 变量、A/B 槽与快照状态、91 项物理分区容量及模板核对 |
 | [ZUI 16.0.474 固件核查](docs/zui-16.0.474.md) | 镜像摘要、分区模板、设备树、XBL 配置、51 个 EFI 模块对照和外设固件索引 |
 | [UEFI 移植设计](docs/uefi-port.md) | 从小米平板 6 建立联想板包，逐文件分析镜像封装、内存、显示和 DXE 驱动 |
 | [Windows 驱动与单系统验收](docs/windows-bringup.md) | UFS 接管、ACPI、电源管理、外设差异、故障排查与验收清单 |

@@ -1,0 +1,55 @@
+variable,status,value,remote_message
+product,ok,spinel,
+is-userspace,ok,no,
+version-bootloader,empty,,
+version,unsupported,,GetVar Variable Not found
+current-slot,ok,a,
+slot-count,ok,2,
+slot-suffixes,unsupported,,GetVar Variable Not found
+unlocked,ok,yes,
+secure,ok,yes,
+slot-successful:a,ok,yes,
+slot-unbootable:a,ok,no,
+slot-retry-count:a,ok,6,
+slot-successful:b,ok,no,
+slot-unbootable:b,ok,no,
+slot-retry-count:b,ok,0,
+snapshot-update-status,ok,none,
+logical-block-size,ok,0x1000,
+erase-block-size,ok,0x1000,
+battery-voltage,ok,4320,
+battery-soc-ok,ok,yes,
+off-mode-charge,ok,1,
+charger-screen-enabled,ok,1,
+max-download-size,ok,805306368,
+has-slot:boot,ok,yes,
+has-slot:recovery,unsupported,,GetVar Variable Not found
+has-slot:dtbo,unsupported,,GetVar Variable Not found
+has-slot:vbmeta,unsupported,,GetVar Variable Not found
+has-slot:vbmeta_system,unsupported,,GetVar Variable Not found
+has-slot:system,ok,no,
+has-slot:super,unsupported,,GetVar Variable Not found
+has-slot:userdata,unsupported,,GetVar Variable Not found
+partition-size:system_a,unsupported,,GetVar Variable Not found
+partition-size:vendor_a,unsupported,,GetVar Variable Not found
+has-slot:modem,ok,yes,
+has-slot:vendor,unsupported,,GetVar Variable Not found
+has-slot:abl,unsupported,,GetVar Variable Not found
+has-slot:xbl,unsupported,,GetVar Variable Not found
+partition-size:system,unsupported,,GetVar Variable Not found
+partition-size:vendor,unsupported,,GetVar Variable Not found
+partition-size:vendor_boot_a,unsupported,,GetVar Variable Not found
+partition-size:init_boot_a,unsupported,,GetVar Variable Not found
+partition-size:sda,unsupported,,GetVar Variable Not found
+partition-size:sdb,unsupported,,GetVar Variable Not found
+partition-size:sdc,unsupported,,GetVar Variable Not found
+partition-size:sdd,unsupported,,GetVar Variable Not found
+partition-size:sde,unsupported,,GetVar Variable Not found
+partition-size:sdf,unsupported,,GetVar Variable Not found
+variant,ok,SM8 UFS,
+hw-revision,ok,20001,
+version-baseband,empty,,
+max-fetch-size,unsupported,,GetVar Variable Not found
+is-logical:system_a,unsupported,,GetVar Variable Not found
+is-logical:boot_a,unsupported,,GetVar Variable Not found
+super-partition-name,unsupported,,GetVar Variable Not found

@@ -10,9 +10,9 @@
 
 | 阶段 | 仍缺的证据 | 影响的决定 |
 |---|---|---|
-| Android 正常运行时 | 实际面板厂商与触控固件修订号，运行时树的 `model` 和 `board-id` 属性值 | 已取得 DT 索引、SoC 修订号、QRD 板型、MemTotal 和 UFS 原始容量。不能只按型号选触控固件 |
+| Android 正常运行时 | 运行时树的 `model` 和 `board-id` 属性值、Wi-Fi 端点硬件 ID | 已确认 DT 索引、SoC 修订号、QRD 板型、内存与 UFS 档位、[天马面板与触控版本](adb-2026-12-18.md#面板供应商和触控版本) |
 | 确定 BootShim 地址前 | 运行时 `/memory/reg`、`reserved-memory/*/reg`、实际传入的 FDT 和 initrd 区间、固件 RAM 分区信息 | 排除日志、显示、调度堆、固件保留区和搬移源区的冲突。普通 ADB 未必能读全 |
-| 任何设备写入前 | 各 UFS LUN 容量与逻辑块大小、真实主备 GPT、A/B 引导状态、同机启动链和校准分区备份、可用的退出与恢复入口 | 确认失败后如何回到 Android。当前 `_a` 不能说明 B 槽状态 |
+| 任何设备写入前 | 各 UFS LUN 容量与逻辑块大小、真实主备 GPT、同机启动链和校准分区备份、可用的退出与恢复入口 | [Bootloader 实测](fastboot-2026-12-18.md)确认 A 槽有成功标记，B 槽未标成功且重试计数为 0。保留当前启动路径 |
 | 确认恢复工具时 | 原始下载出处和厂商散列或可信副本、工具版本与签名、缺失 XML 的用途、设备与 programmer 的适配或授权要求 | 确认恢复流程可用，避免用当前脚本做破坏性试验 |
 | UEFI 菜单稳定后 | UEFI 和 ARM64 WinPE 分别只读枚举同一块盘，核对 ACPI、存储驱动、供电、输入和重启 | 两个阶段都通过后再规划 Windows 部署。保留 Android 恢复入口直至[单系统验收](windows-bringup.md#单系统验收条件) |
 
@@ -23,7 +23,7 @@
 | 读取位置 | 结果 |
 |---|---|
 | `super_4.img` 内 `/system/build.prop` | `ro.build.display.id=TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129`，Android 14，安全补丁 2024-11-05 |
-| `super_6.img` 内 `/build.prop` | `ro.product.board=spinel`，`ro.product.vendor.device=TB371FC`，指纹含 `UKQ1.231222.001/ZUI_16.0.474_241129_PRC:user/release-keys`。本机 fastboot 的 product 值仍需另读 |
+| `super_6.img` 内 `/build.prop` | `ro.product.board=spinel`，`ro.product.vendor.device=TB371FC`，指纹含 `UKQ1.231222.001/ZUI_16.0.474_241129_PRC:user/release-keys`。本机 Fastboot 确认 `product=spinel` |
 | `image/MD5_DATA.xml` | 137 项的字节数和 MD5 全部匹配。加上清单自身，`image/` 下共 138 个文件 |
 | `vbmeta.img`、`vbmeta_system.img` | 用各自内嵌公钥验证 SHA-256/RSA 签名通过，分别为 4096 位与 2048 位。子公钥与父级链式描述符一致 |
 | AVB 哈希描述符 | `boot`、`dtbo`、`recovery` 的有效内容与描述符相符 |
@@ -67,7 +67,7 @@ manifest="$PWD/docs/data/zui-16.0.474/image.sha256"
 | `super_5.img` | `system_ext_a` | 1662472 |
 | `super_6.img` | `vendor_a` | 1788680 |
 
-模板里这五个对应的 `_b` 逻辑分区都没有分配数据范围。物理分区的写入规则另算。XML 中 `boot_b`、`recovery_b`、`dtbo_b`、`vbmeta_b`、`xbl_b` 和 `abl_b` 的文件名为空，`uefisecapp_b`、`imagefv_b` 却有写入文件。**本机 B 槽是否可启动、是否有数据，仍需实测。**
+模板里这五个对应的 `_b` 逻辑分区都没有分配数据范围。物理分区的写入规则另算。XML 中 `boot_b`、`recovery_b`、`dtbo_b`、`vbmeta_b`、`xbl_b` 和 `abl_b` 的文件名为空，`uefisecapp_b`、`imagefv_b` 却有写入文件。[实机 91 项容量核对](fastboot-2026-12-18.md#2-容量交叉检查)确认 90 个固定长度分区与模板一致，`userdata` 实测为 112,170,184,704 字节。物理 B 槽的分区内容和实际可启动性仍未知。
 
 ## 4. 启动镜像与设备树
 
@@ -143,7 +143,7 @@ manifest="$PWD/docs/data/zui-16.0.474/image.sha256"
 
 | 来源 | 找到的资料 | 仍需核对 |
 |---|---|---|
-| `super_6.img`，即 vendor | `/vendor/firmware/` 下有 BOE、天马的 8 份 Novatek 文件，Adreno 650 GMU、SQE、ZAP，以及 `tfa98xx_QS.cnt`、`tfa98xx_YC.cnt` | 面板批次、固件后缀、功放版本和实际驱动需求 |
+| `super_6.img`，即 vendor | `/vendor/firmware/` 下有 BOE、天马的 8 份 Novatek 文件，Adreno 650 GMU、SQE、ZAP，以及 `tfa98xx_QS.cnt`、`tfa98xx_YC.cnt` | 实机触控版本与 `novatek_ts_tm_fw_6.bin` 相符，报告的功放配置为 `tfa98xx_QS.cnt`。仍需核对驱动要求 |
 | `NON-HLOS.bin`，即 modem 镜像 | `/image/qca6390/` 下有 `amss20.bin`、`m3.bin`、`regdb.bin`、`bdwlan.elf` 及多份 `bdwlan.e*`。另有 ADSP、CDSP、SLPI、Venus 的 MDT 和分片 | 确认板号与驱动选取规则。保留完整镜像，单独的 MDT 文件不足以还原分片 |
 | `BTFM.bin`，即 bluetooth 镜像 | `/image/` 下存在多组 TLV 和 NVM 文件 | 核对蓝牙芯片修订号、UART、复位与校准 |
 | `xbl.elf` | 两份 spinel 面板 XML、充电、PIL、SecParti 和电池配置 | 保留联想配置及依赖关系，逐项排除小米专有参数 |

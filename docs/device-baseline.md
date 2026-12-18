@@ -8,7 +8,7 @@
 
 ## 1. 本机实测记录
 
-下表汇总用户提供的初始结果和随后通过 USB ADB 复核的实机数据。两项锁状态一致，当前无需重复执行解锁操作。
+下表汇总初始记录、USB ADB 和[Bootloader 实测](fastboot-2026-12-18.md)。两种环境的解锁状态一致，当前无需重复执行解锁操作。
 
 | 查询 | 返回值 | 解释 |
 |---|---|---|
@@ -21,11 +21,15 @@
 | `ro.boot.slot_suffix` | `_a` | 采集时的活动槽。写入前需重新读，不能据此假定 B 槽空闲 |
 | `ro.boot.dtb_idx` / `ro.boot.dtbo_idx` | `0` / `2` | 固件中对应 Kona 2.1 与 QRD |
 | `ro.product.board` / `ro.soc.model` | `spinel` / `SM8250` | `soc0` 另外报告 SoC ID 356、修订版 2.1 |
-| `MemTotal` | 7891120 kB | 约 7.53 GiB，与 8 GB 内存档位相符 |
+| `MemTotal` | 7891120 kB | 约 7.53 GiB。华勤硬件汇总报告 8 GB + 128 GB |
+| `hw_summary` 的 `lcm` 和 `ctp` | 天马 NT36532，触控固件 `0x1A` | [只读查询与同版本固件对照](adb-2026-12-18.md#面板供应商和触控版本) |
 | UFS 厂商、原始容量 | SAMSUNG，127,984,992,256 字节 | 128 GB 档。没有测得各 LUN 的独立容量 |
 | `cat /proc/partitions` | `Permission denied` | 通过 by-name 与 sysfs 链接确认 91 个分区。尚未读取原始 GPT 或物理分区边界 |
+| Fastboot `product` / `unlocked` | `spinel` / `yes` | `is-userspace=no`，确认处于 Bootloader fastboot |
+| Fastboot 槽位与更新 | A 成功，B 未标成功且重试计数为 0，快照状态 `none` | 留在 A 槽，不能假定 B 槽可恢复 |
+| Fastboot 分区大小 | 90 项固定长度与固件模板相符，`userdata` 约 104.47 GiB | [全表](data/fastboot-2026-12-18/partitions.csv)。未读到各 LUN 的独立盘长、GPT 和实际起点 |
 
-[UniXNU 测试记录][unixnu]中另一台平板的 Bootloader 产品名为 `spinel`。本机读到相同的 Android board 值，fastboot 产品名仍待核实。面板厂商尚未确认。
+本机 Android board 和 Bootloader product 均为 `spinel`，与[同型号测试记录][unixnu]相符。参见[槽位、GPT、运行时内存和外设资料采集方法](adb-2026-12-18.md#如何补齐缺失资料)。
 
 ## 2. 分阶段检查
 
@@ -85,6 +89,7 @@ for k in ro.boot.bootloader ro.boot.hardware.sku ro.boot.slot_suffix \
   echo "$k=$(getprop "$k")"
 done
 grep MemTotal /proc/meminfo
+grep -E "^(lcm:|ctp:|smartpa:|audio_codec:|tfa98xx:)" /sys/class/huaqin/interface/hw_info/hw_summary
 base=/sys/firmware/devicetree/base
 if [ -r "$base/model" ]; then tr -d "\000" < "$base/model"; echo; fi
 for f in "$base/qcom,msm-id" "$base/qcom,board-id" "$base/memory/reg" \

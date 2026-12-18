@@ -1,0 +1,6 @@
+SAMSUNG:8G+128G UFS
+lcm: panel-nt36532-dsi-vdo-tianma
+ctp: [Vendor]:TIANMA, [TP-IC]:NT36532, [fw]:0x1A
+smartpa: TFA98XX
+audio_codec: WCD938X
+tfa98xx: tfa98xx_QS.cnt
