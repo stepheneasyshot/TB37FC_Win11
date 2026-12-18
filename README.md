@@ -1,0 +1,65 @@
+# 联想 TB371FC 的 Windows 11 ARM64 移植调研
+
+目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
+
+**当前进度 · 2026-12-18**　已确认目标机的 Bootloader 已解锁，系统为 ZUI 16.0.474，采集时活动槽为 `_a`。已完成源码对照，尚未在本机验证自定义 UEFI、Windows PE 或 Windows 桌面。仓库目前提供技术文档，没有可刷写镜像。
+
+## 技术文档
+
+| 文档 | 内容 |
+|---|---|
+| [设备基线与刷机前置条件](docs/device-baseline.md) | 本机 ADB 结果、只读采集命令、原厂镜像、备份与恢复条件 |
+| [UEFI 移植设计](docs/uefi-port.md) | 从小米平板 6 建立联想板包，逐文件分析镜像封装、内存、显示和 DXE 驱动 |
+| [Windows 驱动与单系统验收](docs/windows-bringup.md) | UFS 接管、ACPI、电源管理、外设差异、故障排查与验收清单 |
+| [骁龙 870 原生 Windows 案例](docs/snapdragon-870-windows.md) | 六组设备的公开记录，区分已进桌面、仅标注可启动和部分驱动可用 |
+
+## 移植路线
+
+以小米平板 6（`pipa`）的 Mu-Silicium 启动框架为基础，按 TB371FC 设备树和原厂固件建立独立板包。两机的 UFS 地址和中断相符，但镜像封装、内存保留区、触控总线与背光接线均需单独核对。
+
+1. **离线核对。** 收集相同 ZUI 构建的原厂镜像、分区信息和恢复材料。先比对镜像头、设备树以及 BootShim 搬移范围。
+2. **首个实机目标。** 进入 UEFI 菜单，显示连续日志，能够重启并只读识别真实 UFS 与分区表。
+3. **Windows 接管。** 从 ARM64 WinPE 再次识别系统盘，验证输入设备，再开展完整系统与驱动测试。
+4. **单系统验收。** 验证脱离电脑冷启动、充电、温控和恢复能力，再根据本机分区布局规划空间回收。
+
+> **保留 Android 恢复入口。** [同型号的实机记录](https://github.com/oproskyrin/TB371FC-6.12/blob/main/docs/U_BOOT_PORT.md)指出原厂 ABL 不支持主机发起的 `fastboot boot`。目标机的这一能力尚待核实。不要直接套用小米的镜像、槽位或分区脚本。
+
+## 参考资料
+
+下列项目按用途归类。各篇文档另附对应源码、设备树、补丁和测试日志的链接。部分项目依赖本地固件或未公开的驱动，引用仓库不代表其产物可直接用于 TB371FC。
+
+### UEFI、ACPI 与 Windows 平台驱动
+
+| 项目 | 参考内容 |
+|---|---|
+| [Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium) · [设备状态表](https://github.com/Project-Silicium/Mu-Silicium/blob/main/Status.md) | UEFI 主工程、Kona 平台、pipa 板包与各机型的 Windows 支持状态 |
+| [Project-Silicium/Silicium-ACPI](https://github.com/Project-Silicium/Silicium-ACPI) | Kona 公共表和 pipa 的 DSDT、设备依赖、硬件 ID |
+| [Project-Silicium/Device-Binaries](https://github.com/Project-Silicium/Device-Binaries) | 各机型 EFI 二进制模块目录和依赖对照 |
+| [WOA-Project/windows_silicon_qcom_kona](https://github.com/WOA-Project/windows_silicon_qcom_kona) · [NikkaGames/QualcommPEP](https://github.com/NikkaGames/QualcommPEP) | Kona 平台驱动与电源引擎插件参考 |
+| [nishant713/woa-pipa-v2](https://github.com/nishant713/woa-pipa-v2) · [前期工程](https://github.com/nishant713/woa-pipa) · [DevEslam1/woa-pipa](https://github.com/DevEslam1/woa-pipa) | 小米平板 6 的 UEFI 补丁、ACPI 修改、驱动和实测限制 |
+
+### TB371FC 板级资料
+
+| 项目 | 参考内容 |
+|---|---|
+| [tb371fc-desktop/devicetree](https://github.com/tb371fc-desktop/devicetree/tree/tb371fc/qcom/original) | 原厂设备树与覆盖层，核对板号、保留内存、UFS 供电和外设走线 |
+| [moluanshanhe/uefi-tb371fc-](https://github.com/moluanshanhe/uefi-tb371fc-) · [配套适配补丁](https://github.com/moluanshanhe/UniXNU-tb371fc-hajimi/blob/main/patches/uefi-tb371fc/tb371fc-2944x1840.patch) | `j716fPkg` 目录内的 TB371FC 显示与早期交接代码。旧机内存假设需复核 |
+| [UniXNU/UniXNU](https://github.com/UniXNU/UniXNU) · [xiuyityer/UniXNU-tb371fc](https://github.com/xiuyityer/UniXNU-tb371fc) | 其他操作系统的实机启动、BootShim、图形输出与 V135 镜像打包 |
+| [oproskyrin/TB371FC-6.12](https://github.com/oproskyrin/TB371FC-6.12) | 裸机棋盘格实测、recovery v2 封装和原厂 ABL 限制 |
+| [cyjin-yl/tb371fc-index](https://github.com/cyjin-yl/tb371fc-index) · [cyjin-yl/tb371fc-mainline](https://github.com/cyjin-yl/tb371fc-mainline) | 硬件清单、Linux 板级实现、显示和外设调试记录 |
+| [Xpsoted/android_device_lenovo_TB371FC](https://github.com/Xpsoted/android_device_lenovo_TB371FC) · [TWRP 设备树](https://github.com/Xpsoted/android_device_lenovo_TB371FC-TWRP) | Android 与 recovery 的板级配置、分区挂载和设备树对照 |
+| [LarrysGIT/Root_TB371FC](https://github.com/LarrysGIT/Root_TB371FC/blob/main/README_CN.md) | 较早 ZUI 版本的解锁与高通 9008 恢复记录 |
+
+### 其他骁龙 870 实机项目
+
+| 机型 | 项目与用途 |
+|---|---|
+| 小米平板 5 Pro Wi-Fi · `elish` | [lgs3137/windows_oem_xiaomi_elish](https://github.com/lgs3137/windows_oem_xiaomi_elish) 提供板级驱动资料，[sjkxciuciu/WOA-AT-ELISH](https://github.com/sjkxciuciu/WOA-AT-ELISH) 记录 Adreno 650、WDDM 和 Mesa 的协作方式 |
+| Redmi K40 / POCO F3 · `alioth` | [zhishixuebao-0791/K40_Win11](https://github.com/zhishixuebao-0791/K40_Win11) 的实机日志、[quyunze0215/K40_Win11](https://github.com/quyunze0215/K40_Win11) 的镜像说明和 [jungdesign/alioth-woa-drivers](https://github.com/jungdesign/alioth-woa-drivers) 的电源实验 |
+| POCO F4 / Redmi K40S · `munch` | [olzhas0986/WoA-xiaomi-munch](https://github.com/olzhas0986/WoA-xiaomi-munch) 的内置 UFS 启动记录、[0xSelenicDove/edk2-msm-munch](https://github.com/0xSelenicDove/edk2-msm-munch) 的双启动与触控适配、[woa-installer](https://github.com/0xSelenicDove/woa-installer) 的安装流程 |
+
+### 官方资料与工具
+
+- [联想 TB371FC 用户指南](https://iknow.lenovo.com.cn/spider/detail/kd/417237)
+- [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) 和 [Android 启动加载器锁定与解锁](https://source.android.com/docs/core/architecture/bootloader/locking_unlocking)
+- [微软 Windows 11 Arm64 镜像](https://www.microsoft.com/zh-cn/software-download/windows11arm64)
