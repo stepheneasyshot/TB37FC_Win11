@@ -44,11 +44,13 @@
 | `tb371fc-uefi-debug-v5-recovery.img` | 104857600 | 2026-12-19 21:00 | `abd5b5ff4f2c056d7a4b42cf5a95578a613704ce57fa2d218d34630c08594ca3` | 通过 `DDRInfoDxe`、`SPI`、`I2C`、`SimpleFbDxe`，在 `PILDxe` 因 `[AUTO] ABL` 触发 `target panic`（问题 #6） |
 | `tb371fc-uefi-debug-v6-recovery.img` | 104857600 | 2026-12-19 21:18 | `70622b67ccbb29125939a3b0ad18e6ed597077fb3af5a595ed11a21a8153510d` | **不再重启！** 到达 `DxeMain.c(581)`，因 51 MiB `DXE Heap` 耗尽停下（问题 #7） |
 | `tb371fc-uefi-debug-v7-recovery.img` | 104857600 | 2026-12-19 21:37 | `bb25b2987b2ed36b8baefe974e12eda89724aa645dce867f68851cba8660d769` | ✅ **阶段 3 门禁通过**：Logo + Boot Manager 菜单 + 音量键上下调节均正常（当前已刷在 `recovery_a`） |
-| `tb371fc-uefi-rel-v7-recovery.img` | 104857600 | 2026-12-19 22:16 | `bfda9b098d2d4e2101c8d97e13044d00c90122ac8b7c739e54bdd7b1fc71ce47` | **干净 `RELEASE` 版**（已清理 `[DIAG]`，182 MiB `DXE Heap`，回环校验通过，待刷测作为阶段 4 基底） |
+| `tb371fc-uefi-rel-v7-recovery.img` | 104857600 | 2026-12-19 22:16 | `bfda9b098d2d4e2101c8d97e13044d00c90122ac8b7c739e54bdd7b1fc71ce47` | **干净 `RELEASE` 版**（已清理 `[DIAG]`，182 MiB `DXE Heap`，回环校验通过，保留 `pipa` DSDT） |
+| `tb371fc-uefi-rel-v7-minacpi-recovery.img` | 104857600 | 2026-12-19 23:01 | `5d4655b379163cae58d4c62d8d7690bf423f80d47262bcfe11a64714be06dcff` | **极简 DSDT `RELEASE` 版**（换用 `9707f` 5,194 B `DSDT.aml`，`UFS0` 无 `PEP0` 依赖，`FVMAIN` 下降 431,008 B，回环校验通过，待进 WinPE 测试） |
 
 ## 四、其他已记录的环境与代码注意点
 
 - **编译环境变量**：WSL2 中必须使用 `CLANG_BIN=/usr/bin/`（不要设 `CLANGPDB_AARCH64_PREFIX=aarch64-linux-gnu-`）。
+- **增量编译时间戳陷阱**：用 `Copy-Item` 覆盖 `DSDT.aml` 等二进制输入时会保留旧 `LastWriteTime`，导致 `make` 跳过重新打包；替换后必须更新文件时间戳、清理 `Build/.../AcpiTables` 与 `FV/Ffs/*` 缓存并核对 `FVMAIN` 字节数变化。
 - **打包脚本运行环境**：`D:\Dev\TB371FC_UEFI\scripts\verify_and_package.py` 内含 Windows 绝对路径（`D:\...`），必须在 Windows Python 下执行，不要在 WSL2 Python 下执行。
 - **COM 口动态检测**：换线或换口后高通 9008 端口会变化（例如从 `COM4` 变为 `COM5`），每次刷写前必须动态枚举 `QDLoader 9008 (COMn)`，严禁写死端口号。
 - **`FrameBufferSerialPortLib` 性能特征**：`DEBUG` 模式下 `AdvanceNewLine` 每行延时 `10 ms`（`PcdFrameBufferDelay|10000`），且每次 `SerialPortWrite` 均对整块 36 MiB `Display Reserved` 执行 `WriteBackInvalidateDataCacheRange`；正式 `RELEASE` 不受影响。
