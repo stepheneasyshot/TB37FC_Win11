@@ -2,7 +2,7 @@
 
 目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
 
-**当前进度 · 2026-12-18**　[ADB 实测](docs/adb-2026-12-18.md)确认 ZUI 16.0.474、DTB 0、DTBO 2、天马屏和 Wi-Fi PCIe0。[Bootloader 核查](docs/fastboot-2026-12-18.md)确认 `spinel` 已解锁，当前 A 槽有启动成功标记，B 槽不宜作为后备系统。已读取全部 91 个物理分区大小。仍缺实机主备 GPT、运行时内存区间及可靠的恢复入口。尚未在本机验证自定义 UEFI、Windows PE 或 Windows 桌面。
+**当前进度 · 2026-12-19**　已完成 [ADB 实测](docs/adb-2026-12-18.md)、[Bootloader 核查](docs/fastboot-2026-12-18.md)、[9008 只读核查](docs/edl-2026-12-19.md)、[阶段 1B 裸机交接探针实测](docs/handoff-2026-12-19.md) 与 [阶段 2 `tb371fcPkg` 离线构建](docs/stage2-build-2026-12-19.md)。U1–U4 已获真机定值，51/51 DXE 模块已从本机 `xbl.elf` 提取，首版 `SILICIUM_UEFI.fd` 已在 WSL2 编译通过，并打包校验生成 `100 MiB` `tb371fc-uefi-recovery.img`（SHA-256 `b36a1139...f351`）。**现已就绪待接平板进 9008 刷入 `recovery_a` 执行阶段 3 首启门禁**（顺带采 U5 Wi-Fi 子系统 ID）。尚未在实机验证完整 UEFI、Windows PE 或 Windows 桌面。
 
 > **暂勿运行随包刷机脚本。** 它引用的 `FHLoaderErase.xml` 在样本中缺失，后续指令会写入 GPT 和用户数据区。详见[恢复脚本审查](docs/zui-16.0.474.md#恢复脚本审查)。
 
@@ -13,6 +13,11 @@
 | [设备基线与刷机前置条件](docs/device-baseline.md) | 本机 ADB 结果、只读采集命令、原厂镜像、备份与恢复条件 |
 | [TB371FC 实机采集记录](docs/adb-2026-12-18.md) | AVB 摘要、分区映射、保留内存、[天马面板与触控版本](docs/adb-2026-12-18.md#面板供应商和触控版本)、外设拓扑及[缺失资料获取方法](docs/adb-2026-12-18.md#如何补齐缺失资料) |
 | [Bootloader 实机核查](docs/fastboot-2026-12-18.md) | Fastboot 变量、A/B 槽与快照状态、91 项物理分区容量及模板核对 |
+| [9008 只读核查与固件补充](docs/edl-2026-12-19.md) | 9008 通路实测、6 LUN 几何与主备 GPT、A/B 槽摘要、`abl.elf` 命令表、`uefiplatLA.cfg` 与无线线索 |
+| [裸机交接探针与内存布局实测](docs/handoff-2026-12-19.md) | 阶段 0 盘点、9008 恢复闭环、EL1/`SCTLR_EL1` 交接寄存器、DRAM 两段与空洞、35 项实时 `reserved-memory`、GOP 实参 |
+| [阶段 2：`tb371fcPkg` 操作指南](docs/stage2-mu-silicium-plan.md) | WSL2 编译环境、相对 `pipaPkg` 的 5 处实测差异（含 `BootShim.S` 坑位）、51 个 EFI 提取与 v2+AVB 打包流程 |
+| [阶段 2 构建与物料记录](docs/stage2-build-2026-12-19.md) | 固定提交基线、踩坑修复、`SILICIUM_UEFI.fd` 与 `100 MiB` 镜像校验摘要、阶段 3 刷入清单 |
+| [下一步未知项推进计划](docs/next-steps-plan.md) | 剩余 6 项运行时未知项、阶段 1A/1B `recovery_a` 探针设计、安全红线与回滚口诀 |
 | [ZUI 16.0.474 固件核查](docs/zui-16.0.474.md) | 镜像摘要、分区模板、设备树、XBL 配置、51 个 EFI 模块对照和外设固件索引 |
 | [UEFI 移植设计](docs/uefi-port.md) | 从小米平板 6 建立联想板包，逐文件分析镜像封装、内存、显示和 DXE 驱动 |
 | [Windows 驱动与单系统验收](docs/windows-bringup.md) | UFS 接管、ACPI、电源管理、外设差异、故障排查与验收清单 |
@@ -22,7 +27,7 @@
 
 以小米平板 6（`pipa`）的 Mu-Silicium 启动框架为基础，按 TB371FC 设备树和原厂固件建立独立板包。两机的 UFS 地址和中断相符，但镜像封装、内存保留区、触控总线与背光接线均需单独核对。
 
-1. **离线核对。** 以实机选中的 DTB 0 和 DTBO 2 为基线，核对镜像封装。确认[剩余前置条件](docs/adb-2026-12-18.md#5-剩余前置条件)后再确定 BootShim 的搬移范围和实机测试入口。
+1. **离线构建 `tb371fcPkg`（已完成）。** 已基于阶段 1B 真机定值与本机 `xbl.elf` 的 51 个 DXE 模块完成编译与 `100 MiB` v2 + `AVB0`/`AVBf` 封装校验（见[阶段 2 构建与物料记录](docs/stage2-build-2026-12-19.md)）。
 2. **首个实机目标。** 进入 UEFI 菜单，显示连续日志，能够重启并只读识别真实 UFS 与分区表。
 3. **Windows 接管。** 从 ARM64 WinPE 再次识别系统盘，验证输入设备，再开展完整系统与驱动测试。
 4. **单系统验收。** 验证脱离电脑冷启动、充电、温控和恢复能力，再根据本机分区布局规划空间回收。
