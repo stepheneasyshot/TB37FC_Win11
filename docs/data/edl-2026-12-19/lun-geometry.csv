@@ -1,0 +1,7 @@
+lun,total_blocks_4096,logical_block_size_bytes,total_bytes,memory_type,boot_lun_id,lu_write_protect,provisioning_type,erase_block_size_hex,active_partitions,primary_header_lba,backup_header_lba,primary_crc,backup_crc,main_vs_backup
+0,30693376,4096,125720068096,0x0,0x0,0x0,0x2,0x2000,15,1,30693375,ok,ok,match
+1,2048,4096,8388608,0x3,0x1,0x1,0x2,0x2000,2,1,2047,ok,ok,match
+2,2048,4096,8388608,0x3,0x2,0x1,0x2,0x2000,2,1,2047,ok,ok,match
+3,8192,4096,33554432,0x0,0x0,0x1,0x2,0x2000,4,1,8191,ok,ok,match
+4,524288,4096,2147483648,0x0,0x0,0x1,0x2,0x2000,59,1,524287,ok,ok,match
+5,8192,4096,33554432,0x0,0x0,0x0,0x2,0x2000,9,1,8191,ok,ok,match
