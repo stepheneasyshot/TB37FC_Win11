@@ -25,13 +25,17 @@
 | 1 | `diskpart` 创建第 2 分区失败，报 `非空可移动磁盘不支持此操作 (-2147211941)` | Windows 对部分可移动 U 盘在 `MBR` 下不支持双分区 | 改为**单一 `24 GiB FAT32` 分区** + `dism /Split-Image /FileSize:3800` 切分 `install.swm` |
 | 2 | `make_winpe_usb.ps1` 误挂载 `boot.wim` **索引 1** 而非索引 2 | 中文版 `dism` 输出 `索引: 2`，原正则只匹配英文 `Index: 2` | 已将正则修为 `(Index|索引)\s*[:：]\s*2`；现有 U 盘可直接跑 `patch_winpe_idx2.ps1` 补注索引 2 |
 | 3 | `Copy-Item` 替换 `DSDT.aml` 后首轮重编 `FVMAIN` 体积不变 | `Copy-Item` 保留旧 `LastWriteTime`，导致 `make` 跳过重新打包 | 替换二进制表后必须更新时间戳、清理 `Build/.../AcpiTables` 与 `FV/Ffs/*` 缓存，并核对 `FVMAIN` 字节数 |
-| 4 | 插上扩展坞 + U 盘 + 鼠标后仍显示 `Failed to Find an Operating System!`，且**鼠标灯不亮**；翻面 180° 无效 | 高度怀疑 UEFI 阶段 `USB Host` VBUS 供电或 `PS5169` / Type-C 角色未切到 `DFP`（参考 `Mu-Silicium Status.md`：`9707f` 为 `USB Host ✅ / Device ❌`，`pipa` 为 `USB Host ❌ / Device ✅`；两者 `ConfigurationMapLib.c` 与 USB 驱动列表一致） | 待下一步核查：给扩展坞接 PD 供电 + 检查 `UsbConfigDxe` 实机日志；同时保留**内部 UFS 直接引导 WinPE ESP** 的备选路线 |
+| 4 | 插上扩展坞 + U 盘 + 鼠标后仍显示 `Failed to Find an Operating System!`，且**鼠标灯不亮**；翻面 180° 无效 | **`z_7.10s.png` 实机高清日志抓到根因**：`UsbConfigDxe.efi` 打印 `UsbConfigLibOpenProtocols: PMI version (0x20)` → **`UsbConfigInit, not start on port: 0, mode 0`** 与 **`not start on port: 1, mode 0`**（两个 USB 控制器均未被启动，未切入 Host/DFP 也未拉起 VBUS） | 下轮优先通过 `gQcomUsbConfigProtocolGuid` / `UsbConfigInit` 强制启动 Host 模式（或给扩展坞接 PD 供电确认 CC 检测是否仍返回 `mode 0`）；并保留**内部 UFS 直接引导 WinPE ESP** 备选路线 |
 
 ## 三、当前设备与工作区状态（交接快照）
 
 - **平板 `recovery_a` 当前刷入镜像**：`tb371fc-uefi-rel-v7-minacpi-recovery.img` 之后为抓 USB 日志已刷回 **`tb371fc-uefi-debug-v7-recovery.img`**（`COM5`，`getsha256digest` 已核对 `BB25B2987B2ED36B8BAEFE974E12EDA89724AA645DCE867F68851CBA8660D769`）。
 - **WSL2 子系统盘**：本轮末尾处于未连接状态（`E:\WSL\Ubuntu-22.04\ext4.vhdx` 离线）。
-- **USB 日志录屏**：已上传 `media_1797695265901_c62eb730.mp4`（`6.40s`），已用 WinRT 抽出 14 帧至会话 scratch 目录，但因竖拍分辨率与缩略图裁剪，尚未完整读到 `UsbConfigDxe` / `XhciDxe` 关键行，留待下轮直接分析或重拍横屏特写。
+- **USB 日志录屏（已破案）**：高清横屏录屏 `media_1797695646358_1971071c.mp4`（`13.63s`）以原生分辨率抽帧后（`GetThumbnailAsync($ts, 0, 0, ...)`），`z_7.10s.png` 清晰记录全部 USB 驱动加载正常（`UsbPwrCtrlDxe`、`QcomChargerDxeLA` `BATT_ID_2 = 99682`、`XhciPciEmulation`、`XhciDxe`、`UsbBusDxe`、`UsbKbDxe`、`UsbMassStorageDxe`），但 `UsbConfigDxe.efi` 输出：
+  - `UsbConfigLibOpenProtocols: PMI version (0x20)`
+  - `23, UsbConfigInit: UsbConfigInit, not start on port: 0, mode 0`
+  - `23, UsbConfigInit: UsbConfigInit, not start on port: 1, mode 0`
+  - （附注：`SPSSDxe` 报 `Load Error` 后被跳过，非致命。）
 
 ## 四、下次会话精确接续步骤
 
