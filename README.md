@@ -2,7 +2,7 @@
 
 目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
 
-**当前进度 · 2026-12-20**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md)、[阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md) 与 **[阶段 4 内置 UFS ARM64 WinPE 通关](docs/stage4-winpe-usb-2026-12-19.md)**（**8 核**全开稳进 `X:\Windows\System32>`，原生 `storufs.sys` 识别全 6 个 UFS LUN；已刷入干净 **`RELEASE v12-nours`**）。下一步正式进入**阶段 5**：部署完整 Windows 11 ARM64 至 `103.47 GiB` `win` 分区并适配 SM8250-AC / TB371FC 驱动。
+**当前进度 · 2026-12-20**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md)、[阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md)、[阶段 4 内置 UFS ARM64 WinPE 通关](docs/stage4-winpe-usb-2026-12-19.md) 与 **[阶段 5A Windows 11 Pro ARM64 首进桌面](docs/stage5a-win11-desktop-2026-12-20.md)**（已从内部 4Kn UFS 启动进入 `Windows 11 专业版` `Build 26300` 中文桌面并自动登录 `Admin`）。下一步正式进入**阶段 5B**：读取 `C:\TB371FC\logs\` 体检，并按 SM8250-AC / TB371FC 差异逐步接入驱动（PEP/总线 → USB `URS0` → 触控 `NT36532` → 背光/电池 → Wi-Fi/BT → GPU/音频）。
 
 > **暂勿运行随包刷机脚本。** 它引用的 `FHLoaderErase.xml` 在样本中缺失，后续指令会写入 GPT 和用户数据区。详见[恢复脚本审查](docs/zui-16.0.474.md#恢复脚本审查)。
 
@@ -19,6 +19,7 @@
 | [阶段 2 构建与物料记录](docs/stage2-build-2026-12-19.md) | 固定提交基线、踩坑修复、`SILICIUM_UEFI.fd` 与 `100 MiB` 镜像校验摘要、阶段 3 刷入清单 |
 | [阶段 3 首启调试与踩坑台账](docs/stage3-bringup-2026-12-19.md) | BOM、`MemoryMapLib` 重叠、`ArmMmuLib` 拆分崩溃、`"TZApps Reserved"` 标签缺失等已解决问题台账、镜像 SHA-256 与防复发清单 |
 | [阶段 4 通关记录与全量踩坑台账](docs/stage4-winpe-usb-2026-12-19.md) | LUN 0 GPT 重构、`AcpiTables.inf` GUID、`0x80D00000` 锁死、`URS0._STA=Zero` 破案、6 LUN `diskpart` 实证 |
+| [阶段 5A 首进桌面与踩坑台账](docs/stage5a-win11-desktop-2026-12-20.md) | 4Kn NTFS 部署、`bcdboot` 系统存储、`GeneralizationState=4` 原厂还原、`Panther` 队列重置、直进 Win11 Pro 桌面 |
 | [下一步未知项推进计划](docs/next-steps-plan.md) | 剩余 6 项运行时未知项、阶段 1A/1B `recovery_a` 探针设计、安全红线与回滚口诀 |
 | [ZUI 16.0.474 固件核查](docs/zui-16.0.474.md) | 镜像摘要、分区模板、设备树、XBL 配置、51 个 EFI 模块对照和外设固件索引 |
 | [UEFI 移植设计](docs/uefi-port.md) | 从小米平板 6 建立联想板包，逐文件分析镜像封装、内存、显示和 DXE 驱动 |
