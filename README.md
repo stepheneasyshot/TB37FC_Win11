@@ -20,6 +20,7 @@
 | [阶段 3 首启调试与踩坑台账](docs/stage3-bringup-2026-12-19.md) | BOM、`MemoryMapLib` 重叠、`ArmMmuLib` 拆分崩溃、`"TZApps Reserved"` 标签缺失等已解决问题台账、镜像 SHA-256 与防复发清单 |
 | [阶段 4 通关记录与全量踩坑台账](docs/stage4-winpe-usb-2026-12-19.md) | LUN 0 GPT 重构、`AcpiTables.inf` GUID、`0x80D00000` 锁死、`URS0._STA=Zero` 破案、6 LUN `diskpart` 实证 |
 | [阶段 5A 首进桌面与踩坑台账](docs/stage5a-win11-desktop-2026-12-20.md) | 4Kn NTFS 部署、`bcdboot` 系统存储、`GeneralizationState=4` 原厂还原、`Panther` 队列重置、直进 Win11 Pro 桌面 |
+| [阶段 5B 驱动调研与避坑清单](docs/stage5b-driver-survey-2026-12-20.md) | `windows_silicon_qcom_kona` 核心 INF 索引、`QCOM25xx` HID 对齐、`QualcommPEP` 空分支避坑、TB371FC 外设路线 |
 | [下一步未知项推进计划](docs/next-steps-plan.md) | 剩余 6 项运行时未知项、阶段 1A/1B `recovery_a` 探针设计、安全红线与回滚口诀 |
 | [ZUI 16.0.474 固件核查](docs/zui-16.0.474.md) | 镜像摘要、分区模板、设备树、XBL 配置、51 个 EFI 模块对照和外设固件索引 |
 | [UEFI 移植设计](docs/uefi-port.md) | 从小米平板 6 建立联想板包，逐文件分析镜像封装、内存、显示和 DXE 驱动 |
