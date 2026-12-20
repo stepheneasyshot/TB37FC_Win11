@@ -2,7 +2,7 @@
 
 目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
 
-**当前进度 · 2026-12-20**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md)、[阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md) 与 **[阶段 4 内置 UFS ARM64 WinPE 通关](docs/stage4-winpe-usb-2026-12-19.md)**（`DEBUG v12-nours` 禁用 `URS0._STA = Zero` + 深睡 `_LPI` 后直入 `X:\Windows\System32>`，原生 `storufs.sys` 识别全部 6 个 UFS LUN，含 `103 GB` `win` 分区）。正在收尾 8 核验证与干净 `RELEASE` 编译，随后进入阶段 5 部署完整 Windows 11 ARM64。
+**当前进度 · 2026-12-20**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md)、[阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md) 与 **[阶段 4 内置 UFS ARM64 WinPE 通关](docs/stage4-winpe-usb-2026-12-19.md)**（**8 核**全开稳进 `X:\Windows\System32>`，原生 `storufs.sys` 识别全 6 个 UFS LUN；已刷入干净 **`RELEASE v12-nours`**）。下一步正式进入**阶段 5**：部署完整 Windows 11 ARM64 至 `103.47 GiB` `win` 分区并适配 SM8250-AC / TB371FC 驱动。
 
 > **暂勿运行随包刷机脚本。** 它引用的 `FHLoaderErase.xml` 在样本中缺失，后续指令会写入 GPT 和用户数据区。详见[恢复脚本审查](docs/zui-16.0.474.md#恢复脚本审查)。
 

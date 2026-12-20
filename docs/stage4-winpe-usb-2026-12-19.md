@@ -54,12 +54,16 @@
 | `tb371fc-uefi-debug-v9-bootdiag-recovery.img` | `100 MiB` | `5D3268C0C5F9DFB6BBE9E39FC0B34BCB559291FACD15D8C55F38E5C3919B39BF` | `[D]` 钩子抓获 `AllocPg *m=80D00000` 致命根因 |
 | `tb371fc-uefi-debug-v10-tzremoved-recovery.img` | `100 MiB` | `4AECC624AD7D9DB5F58603719ADD380016ACC09CD64B08DC44603BEB7BDE99A1` | 首进 Windows 转圈与 `CLOCK_WATCHDOG_TIMEOUT (0x101)` |
 | `tb371fc-uefi-debug-v11-nolpi-recovery.img` | `100 MiB` | `D19AB9607613F4B80223579CE423540915F389012295249E0C467D9608CB60FF` | 确认深睡 `_LPI` 非主因；实机证实 `Germanium` 补丁生效 |
-| **`tb371fc-uefi-debug-v12-nours-recovery.img`** | `100 MiB` | `7A3D4539667AF9FB8626438F64516F6F62A5C4EB186507F6408BA13ED86438CA` | **阶段 4 通关：直入 WinPE 命令行并识别 6 LUN** |
-| `tb371fc-ufs-pe-4kn.img` | `1 GiB` | `E60F7C9E6D4DF4F33C68000FCC9EECD74C45BE23C4D6E6069BD36C25688E9AE2` | 8 核原版 `BCD`（无 `numproc 1`） |
+| **`tb371fc-uefi-debug-v12-nours-recovery.img`** | `100 MiB` | `7A3D4539667AF9FB8626438F64516F6F62A5C4EB186507F6408BA13ED86438CA` | **阶段 4 通关：直入 WinPE 命令行并识别 6 LUN（单核与 8 核均通过）** |
+| **`tb371fc-uefi-rel-v12-nours-recovery.img`** | `100 MiB` | `8DB51A396D2B5B99D97C4115743FA84F68EFADB7E96E554FD590B1B0F3C13A3F` | **干净 `RELEASE`（已移除 `[D]` 钩子，`FVMAIN` `6,117,336 / 6,119,424 B`），已刷入 `recovery_a`** |
+| `tb371fc-ufs-pe-4kn.img` | `1 GiB` | `E60F7C9E6D4DF4F33C68000FCC9EECD74C45BE23C4D6E6069BD36C25688E9AE2` | **8 核原版 `BCD`（无 `numproc 1`），已刷入 `esp` 并实机验证通过** |
 | `tb371fc-ufs-pe-4kn-diag.img` | `1 GiB` | `204F32F4E8FE346F7B4A90C03EA4F6A56FDD5FE31FC7D489B8D12A975F920CB5` | 诊断 `BCD`（`numproc 1` / `sos Yes` / `disabledynamictick Yes`） |
 
-## 五、下一步
+## 五、收尾结论与阶段 5 入口
 
-1. 将 `esp` 刷回原版 8 核 `tb371fc-ufs-pe-4kn.img`，验证 8 核全开稳定进入 WinPE；
-2. 还原 `KernelErrataPatcherLib.c` 临时 `[D]` 钩子，编译干净 `RELEASE v12-nours` 固件包；
-3. 进入阶段 5：离线部署完整 Windows 11 ARM64（`install.wim`）至 `103.47 GiB` `win` 分区，并集成 SM8250-AC / TB371FC 驱动（PEP/Clock/UFS/USB/触控/Wi-Fi/电池/GPU）。
+1. **8 核验证（PASSED）**：刷回原版 `tb371fc-ufs-pe-4kn.img`（无 `numproc 1`）后成功进入 WinPE 界面，证实 8 核在 `URS0._STA = Zero` + 深睡 `_LPI` 禁用下可稳定运行。
+2. **干净 `RELEASE` 基线（已刷入）**：`KernelErrataPatcherLib.c` 已 `git checkout --` 还原，无任何 `[D]` 临时诊断钩子；`RELEASE v12-nours`（`SEC2.2.raw` `DSDT` 载荷 `8B4E3F13...`，整包 SHA-256 `8DB51A396D2B5B99D97C4115743FA84F68EFADB7E96E554FD590B1B0F3C13A3F`）已通过 `getsha256digest` 校验并刷入 `recovery_a`。
+3. **阶段 5 准备**：
+   - 离线将 `Windows11_Client_arm64_zh-cn_26300_9457.iso` 的 `sources\install.wim` 部署至 `103.47 GiB` `win` 分区（注意 4Kn NTFS，绝勿触碰 `D:` / LUN 1–5）；
+   - 配置 `esp` 分区的 `BCD` 指向 `win`（保留 `esp` 中 WinPE 作为应急救援项可选）；
+   - 整合/适配 SM8250-AC / TB371FC Windows 驱动（PEP/Clock/UFS、USB Host/Device、触控、Wi-Fi、电池、Adreno 650 GPU、音频），再按需恢复 `URS0` 与深睡 `_LPI`。
