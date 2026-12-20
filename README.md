@@ -22,6 +22,7 @@
 | [阶段 5A 首进桌面与踩坑台账](docs/stage5a-win11-desktop-2026-12-20.md) | 4Kn NTFS 部署、`bcdboot` 系统存储、`GeneralizationState=4` 原厂还原、`Panther` 队列重置、直进 Win11 Pro 桌面 |
 | [阶段 5B 驱动调研与避坑清单](docs/stage5b-driver-survey-2026-12-20.md) | `windows_silicon_qcom_kona` 核心 INF 索引、`QCOM25xx` HID 对齐、`QualcommPEP` 空分支避坑、TB371FC 外设路线 |
 | [阶段 5B-0/5B-2A 体检与驱动入库](docs/stage5b-driverstore-2026-12-21.md) | `C:` 扩满 `103 GB`、WinPE `dism 0x80004002`、平板 RTC `2024-04-01` 证书踩坑、20/20 驱动静默入库 |
+| [跨设备 OS 移植通用实战手册](docs/cross-device-porting-playbook.md) | 从 TB371FC 提炼的可复用方法论：通用防坑清单、Win11 专属陷阱、Linux/macOS·UniXNU 迁移对照与新设备自检卡 |
 | [下一步未知项推进计划](docs/next-steps-plan.md) | 剩余 6 项运行时未知项、阶段 1A/1B `recovery_a` 探针设计、安全红线与回滚口诀 |
 | [ZUI 16.0.474 固件核查](docs/zui-16.0.474.md) | 镜像摘要、分区模板、设备树、XBL 配置、51 个 EFI 模块对照和外设固件索引 |
 | [UEFI 移植设计](docs/uefi-port.md) | 从小米平板 6 建立联想板包，逐文件分析镜像封装、内存、显示和 DXE 驱动 |
