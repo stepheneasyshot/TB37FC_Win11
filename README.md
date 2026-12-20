@@ -2,7 +2,7 @@
 
 目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
 
-**当前进度 · 2026-12-19**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md) 与 [阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md)（`Project Silicium` Logo、Boot Manager 菜单、音量键与真实 UFS 枚举均通过）。现已进入[阶段 4：WinPE U 盘与极简 DSDT 准备](docs/stage4-winpe-usb-2026-12-19.md)，已备好单 FAT32 U 盘脚本（含 `osk.exe` 屏幕键盘与只读采集）及 `9707f` 极简 DSDT 镜像 `rel-v7-minacpi`；当前卡在扩展坞下鼠标不亮/未进 WinPE，平板已刷回 `debug-v7` 待下轮排查 USB Host / VBUS 或改走内部 UFS 引导路线。
+**当前进度 · 2026-12-20**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md) 与 [阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md)。现进入[阶段 4：内置 UFS WinPE 启动](docs/stage4-winpe-usb-2026-12-19.md)，已重构 LUN 0 分区（`1 GiB esp` + `103.47 GiB win`）、修复 `AcpiTables.inf` GUID 不匹配（`231C3591` → `7E374E25`）并补齐 `MemoryMapLib.c` 中 `removed_region@80b00000` 缺口，**`DEBUG v10-tzremoved` 已首次进入 Windows 11 ARM64 转圈并报 `CLOCK_WATCHDOG_TIMEOUT (0x101)`**；下一步禁用 DSDT 深睡 `_LPI`（`DRIPS`/`D4`/`C3`/`C4`）验证 `v11-nolpi`。
 
 > **暂勿运行随包刷机脚本。** 它引用的 `FHLoaderErase.xml` 在样本中缺失，后续指令会写入 GPT 和用户数据区。详见[恢复脚本审查](docs/zui-16.0.474.md#恢复脚本审查)。
 
@@ -18,7 +18,7 @@
 | [阶段 2：`tb371fcPkg` 操作指南](docs/stage2-mu-silicium-plan.md) | WSL2 编译环境、相对 `pipaPkg` 的 5 处实测差异（含 `BootShim.S` 坑位）、51 个 EFI 提取与 v2+AVB 打包流程 |
 | [阶段 2 构建与物料记录](docs/stage2-build-2026-12-19.md) | 固定提交基线、踩坑修复、`SILICIUM_UEFI.fd` 与 `100 MiB` 镜像校验摘要、阶段 3 刷入清单 |
 | [阶段 3 首启调试与踩坑台账](docs/stage3-bringup-2026-12-19.md) | BOM、`MemoryMapLib` 重叠、`ArmMmuLib` 拆分崩溃、`"TZApps Reserved"` 标签缺失等已解决问题台账、镜像 SHA-256 与防复发清单 |
-| [阶段 4 WinPE U 盘与 USB Host 排查](docs/stage4-winpe-usb-2026-12-19.md) | 单 FAT32 WinPE 脚本、中文 DISM 索引 2 修复、极简 `9707f` DSDT 镜像 `rel-v7-minacpi`、扩展坞鼠标不亮排查与交接步骤 |
+| [阶段 4 内置 UFS WinPE 与踩坑台账](docs/stage4-winpe-usb-2026-12-19.md) | LUN 0 GPT 重构、`AcpiTables.inf` GUID 修复、`0x80D00000` 锁死根因、首进 Win11 内核（`0x101`）与全量踩坑表 |
 | [下一步未知项推进计划](docs/next-steps-plan.md) | 剩余 6 项运行时未知项、阶段 1A/1B `recovery_a` 探针设计、安全红线与回滚口诀 |
 | [ZUI 16.0.474 固件核查](docs/zui-16.0.474.md) | 镜像摘要、分区模板、设备树、XBL 配置、51 个 EFI 模块对照和外设固件索引 |
 | [UEFI 移植设计](docs/uefi-port.md) | 从小米平板 6 建立联想板包，逐文件分析镜像封装、内存、显示和 DXE 驱动 |
