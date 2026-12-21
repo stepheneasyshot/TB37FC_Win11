@@ -2,7 +2,9 @@
 
 目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
 
-**当前进度 · 2026-12-21**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md)、[阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md)、[阶段 4 内置 UFS ARM64 WinPE 通关](docs/stage4-winpe-usb-2026-12-19.md)、[阶段 5A Windows 11 Pro 首进桌面](docs/stage5a-win11-desktop-2026-12-20.md) 与 **[阶段 5B-0 / 5B-2A 核心驱动入库](docs/stage5b-driverstore-2026-12-21.md)**（`C:` 已扩满 `103 GB`，**20/20** `QCOM25xx` 核心硅片/PMIC/USB 驱动已零弹窗静默装入 `DriverStore`）。下一步推进 **5B-2B（`v13-pep` 增量 `QCOM25xx` `DSDT.dsl`）→ 5B-2C（`v14-usb` 解锁 USB-C Host）**。
+**当前进度 · 2026-12-21**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md)、[阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md)、[阶段 4 内置 UFS ARM64 WinPE 通关](docs/stage4-winpe-usb-2026-12-19.md)、[阶段 5A Windows 11 Pro 首进桌面](docs/stage5a-win11-desktop-2026-12-20.md) 与 **[阶段 5B-0 / 5B-2A 核心驱动入库](docs/stage5b-driverstore-2026-12-21.md)**（`C:` 已扩满 `103 GB`，**20/20** `QCOM25xx` 核心硅片/PMIC/USB 驱动已零弹窗静默装入 `DriverStore`）。阶段 5B-2B 已完成 [PEP 对照与蓝屏转储分析](docs/stage5b-v13-pep-debug-2026-12-21.md#dump-evidence)。`v13a-nopep` 连续两次进入桌面，`pep-safe2` 仍报 `0x101`。
+
+**交接**　最后一次使用 `v12-nours` 和 WinPE 导出转储，ESP 尚待恢复 Windows 11 引导。[下一轮 USB-C Host 方案](docs/stage5b-v13-pep-debug-2026-12-21.md#handoff) 尚未实施。
 
 > **暂勿运行随包刷机脚本。** 它引用的 `FHLoaderErase.xml` 在样本中缺失，后续指令会写入 GPT 和用户数据区。详见[恢复脚本审查](docs/zui-16.0.474.md#恢复脚本审查)。
 
@@ -22,6 +24,7 @@
 | [阶段 5A 首进桌面与踩坑台账](docs/stage5a-win11-desktop-2026-12-20.md) | 4Kn NTFS 部署、`bcdboot` 系统存储、`GeneralizationState=4` 原厂还原、`Panther` 队列重置、直进 Win11 Pro 桌面 |
 | [阶段 5B 驱动调研与避坑清单](docs/stage5b-driver-survey-2026-12-20.md) | `windows_silicon_qcom_kona` 核心 INF 索引、`QCOM25xx` HID 对齐、`QualcommPEP` 空分支避坑、TB371FC 外设路线 |
 | [阶段 5B-0/5B-2A 体检与驱动入库](docs/stage5b-driverstore-2026-12-21.md) | `C:` 扩满 `103 GB`、WinPE `dism 0x80004002`、平板 RTC `2024-04-01` 证书踩坑、20/20 驱动静默入库 |
+| [阶段 5B-2B PEP 与蓝屏排查](docs/stage5b-v13-pep-debug-2026-12-21.md) | 十轮启动对照、CPU #4 超时、ESP 回读路径、转储与事件时间线、USB-C 验证计划 |
 | [跨设备 OS 移植通用实战手册](docs/cross-device-porting-playbook.md) | 从 TB371FC 提炼的可复用方法论：通用防坑清单、Win11 专属陷阱、Linux/macOS·UniXNU 迁移对照与新设备自检卡 |
 | [下一步未知项推进计划](docs/next-steps-plan.md) | 剩余 6 项运行时未知项、阶段 1A/1B `recovery_a` 探针设计、安全红线与回滚口诀 |
 | [ZUI 16.0.474 固件核查](docs/zui-16.0.474.md) | 镜像摘要、分区模板、设备树、XBL 配置、51 个 EFI 模块对照和外设固件索引 |
