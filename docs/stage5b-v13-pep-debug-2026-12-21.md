@@ -136,13 +136,15 @@
 
 <a id="handoff"></a>
 
-## 6. 本轮结束状态与下轮计划
+## 6. 本轮结束状态与下轮计划（2026-12-21）
+
+> **2026-12-23 更新**　Windows 引导已恢复，v14 首次进入桌面。下表保留当时的候选方案。本机最终采用的第二路中断为 `0xA2`，详见 [v14 实测记录](stage5b-v14-usb-nopep-2026-12-23.md) 和 [后续验证步骤](stage5b-v14-usb-nopep-2026-12-23.md#next)。
 
 **截至本轮最后一次操作**，平板已回到 9008，`recovery_a` 最后写入 `v12-nours`，`esp` 保留导出转储的 WinPE 环境，内置 `win` 分区已部署 Windows 11 Pro。下轮先复核实际状态。此前两次进入桌面的固件是 `v13a-nopep`，不要与当前 WinPE 固件混淆。
 
 `startnet_getdump.cmd` 在加载离线 SYSTEM 成功后尝试将 `ControlSet001\Services\qcpep\Start` 写为 `4`。脚本没有逐项检查写入、卸载和刷盘返回值。屏幕出现 `[OK]` 也不能替代回读。恢复 Windows 引导前应核对有效控制集和 `qcpep` 的实际值。
 
-### 阶段 5B-2C · `v14-usb-nopep`（计划，尚未实施）
+### 阶段 5B-2C · `v14-usb-nopep`（原始计划）
 
 目标是在继续禁用 `qcpep` 的条件下，验证 Windows 能否接管 USB-C Host。参考机 `pipa` 的 `URS0` 未显式声明对 `PEP0` 的 `_DEP`，可据此设计对照实验。供电、时钟和 PHY 仍可能依赖平台初始化。
 
