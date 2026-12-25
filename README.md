@@ -1,6 +1,10 @@
-# 联想 TB371FC 的 Windows 11 ARM64 移植调研
+# 联想 TB371FC 原生 Linux 移植调研与 Windows 11 ARM64 记录
 
-目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。最终目标是让平板从内置 UFS 独立启动 Windows 11 ARM64，只保留 Windows 作为用户操作系统。
+目标设备是联想小新 Pad Pro 12.7 骁龙版（2023，Snapdragon 870 / SM8250-AC）。当前目标是用原生 Linux 完整替换 Windows，从内置 UFS 独立启动，无需电脑或 microSD。
+
+**[Linux 案例与替换方案 · 2026-12-25](docs/linux-tb371fc-2026-12-25.md)**　建议以 PadTop 的 Ubuntu 桌面和 USB 适配为基础，改用现有 `win` 分区承载 ext4 根文件系统。已核对同型号案例、启动脚本和本机布局。当前仅完成调研，尚未构建、刷写或清除 Windows。
+
+## Windows 移植留档
 
 **当前进度 · 2026-12-25（已暂停推进）**　已完成 [阶段 0–1B](docs/handoff-2026-12-19.md)、[阶段 2 离线构建](docs/stage2-build-2026-12-19.md)、[阶段 3 UEFI 首启门禁](docs/stage3-bringup-2026-12-19.md)、[阶段 4 内置 UFS ARM64 WinPE 通关](docs/stage4-winpe-usb-2026-12-19.md)、[阶段 5A Windows 11 Pro 首进桌面](docs/stage5a-win11-desktop-2026-12-20.md) 与 **[阶段 5B-0 / 5B-2A 核心驱动入库](docs/stage5b-driverstore-2026-12-21.md)**（`C:` 已扩满 `103 GB`，**20/20** `QCOM25xx` 核心硅片/PMIC/USB 驱动静默入库）。
 
@@ -12,6 +16,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [TB371FC 原生 Linux 案例与替换方案](docs/linux-tb371fc-2026-12-25.md) | 同机型 Ubuntu、Fedora、Arch 实测范围，USB Host 证据，内置 UFS [分区与验收计划](docs/linux-tb371fc-2026-12-25.md#tests) |
 | [设备基线与刷机前置条件](docs/device-baseline.md) | 本机 ADB 结果、只读采集命令、原厂镜像、备份与恢复条件 |
 | [TB371FC 实机采集记录](docs/adb-2026-12-18.md) | AVB 摘要、分区映射、保留内存、[天马面板与触控版本](docs/adb-2026-12-18.md#面板供应商和触控版本)、外设拓扑及[缺失资料获取方法](docs/adb-2026-12-18.md#如何补齐缺失资料) |
 | [Bootloader 实机核查](docs/fastboot-2026-12-18.md) | Fastboot 变量、A/B 槽与快照状态、91 项物理分区容量及模板核对 |
@@ -34,7 +39,7 @@
 | [Windows 驱动与单系统验收](docs/windows-bringup.md) | UFS 接管、ACPI、电源管理、外设差异、故障排查与验收清单 |
 | [骁龙 870 原生 Windows 案例](docs/snapdragon-870-windows.md) | 六组设备的公开记录，区分已进桌面、仅标注可启动和部分驱动可用 |
 
-## 移植路线
+## Windows 移植路线（暂停）
 
 以小米平板 6（`pipa`）的 Mu-Silicium 启动框架为基础，按 TB371FC 设备树和原厂固件建立独立板包。两机的 UFS 地址和中断相符，但镜像封装、内存保留区、触控总线与背光接线均需单独核对。
 
